@@ -49,7 +49,7 @@ Code is cloned from GitHub into the Shared drive, data is unzipped to Colab's lo
 Shareddrives/DATA 255 DL Group Project/
 ├── rice.zip                                   (already there)
 └── lighting_project/
-    ├── lighting-augmentation-anomaly-detection/   <- git clone, created by the setup cell
+    ├── DATA255_lighting-augmentation-anomaly-detection/   <- git clone, created by the setup cell
     ├── assets/                                    teacher weights zip, imagenette tgz (auto)
     └── outputs/                                   runs, scores, analysis (auto)
         ├── manifests/  teacher_stats/
@@ -60,6 +60,8 @@ Shareddrives/DATA 255 DL Group Project/
         ├── benchmarks/  analysis/  inspect/
         └── PROTOCOL_FROZEN.json
 ```
+
+The repo is private: each person adds a fine-grained GitHub token (read-only *Contents* on this repo) in Colab's **Secrets** panel as `GITHUB_TOKEN` with notebook access on. The setup cell uses it only on the command line, never writes it to `.git/config`, and hides it in printed output.
 
 Each notebook starts with the same **setup cell**. It mounts Drive, clones or updates the repo (set `BRANCH` to test a feature branch), unzips the data while skipping `test_private*`, and sets `MVTEC_AD2_ROOT`. Run it at the start of every Colab session. Edit `SHARED` if your Shared drive has a different name.
 
