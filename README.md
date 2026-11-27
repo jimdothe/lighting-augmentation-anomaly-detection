@@ -20,10 +20,22 @@ Member 2 uses the pilot timing to decide whether to add Walnuts.
 
 ## Current status
 
-The group project is confirmed. This repository contains the proposal, planned
-experiment settings, data access instructions and team responsibilities. Model
-implementation and measured pilot results will be added next. Dependency
-versions will be recorded after the pilot establishes a working environment.
+The group project is confirmed. The full pipeline is implemented and runs on Colab:
+data preparation, the reference autoencoder, EfficientAD-S for all four settings,
+a frozen evaluation protocol, the scene bootstrap, latency and error analysis.
+No model has been trained yet; the 1,000-step pilot (`notebooks/01_pilot.ipynb`)
+comes next. Dependency versions will be recorded after the pilot establishes a
+working environment.
+
+## Run the pipeline
+
+1. Open `notebooks/00_setup_and_data.ipynb` in Google Colab with a GPU runtime.
+   Its first cell clones this repo into the team Shared drive and unzips `rice.zip`.
+2. Run the notebooks in order: `00` setup → `01` pilot → `02` training → `03`
+   freeze and test → `04` analysis and export to `results/`.
+
+See the [code guide](docs/code_guide.md) for the folder map, Colab details and how
+each part maps to the proposal. Run `python -m pytest -q` for the unit tests.
 
 The downloaded dataset is stored separately from this repository. Raw images,
 model weights and local environment files are excluded from Git.
@@ -33,7 +45,7 @@ model weights and local environment files are excluded from Git.
 | Part | Planned approach |
 | --- | --- |
 | Reference baseline | Small convolutional autoencoder trained on normal images |
-| Strong baseline | EfficientAD-S using Anomalib |
+| Strong baseline | EfficientAD-S following Anomalib's model, with Anomalib's pretrained teacher ([why not Anomalib's trainer](docs/code_guide.md#decisions-to-report-honestly)) |
 | Investigation | Extra brightness and contrast augmentation during training |
 | Main comparison | Combined augmentation (S11) versus original EfficientAD (S00) |
 | Ablations | Remove brightness (S01) or contrast (S10) from the combined setting |
@@ -55,7 +67,13 @@ the 1,000-step pilot will determine feasibility.
 - [Team plan](docs/team.md) with one owner per task and six dated handoffs.
 - `docs/references.md`: dataset, paper, implementation and pretrained-model sources.
 - `docs/assistance.md`: record of material AI assistance.
-- `configs/study.json`: planned settings; training code does not consume it yet.
+- `docs/code_guide.md`: code layout, Colab workflow and proposal-to-code map.
+- `docs/protocol.md`: frozen evaluation rules and the decisions/deviations log.
+- `docs/dataset_card.md`: dataset counts, scene grouping, license and provenance.
+- `configs/study.json`: planned settings (human-readable plan).
+- `configs/base.yaml`: executable config used by the code; tests check it agrees with `study.json`.
+- `scripts/`: command-line steps (prepare, train, evaluate, freeze, analyze, export).
+- `tests/`: fast unit tests.
 - `data/README.md`: download instructions and dataset location convention.
 - `notebooks/`: future data, training and evaluation notebooks.
 - `src/`: future reusable helpers for those notebooks.

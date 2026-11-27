@@ -1,0 +1,79 @@
+# Executable experiment configuration (DATA 255 - lighting augmentation project).
+# Mirrors the planned settings in configs/study.json; tests/test_core.py checks they agree.
+# Everything outside `project` and `runtime` is part of the frozen protocol:
+# changing it changes the config hash, and test evaluation refuses runs whose
+# hash does not match the frozen protocol.
+
+project:
+  # Google Drive (persistent): code, outputs, downloaded asset archives.
+  # Defaults match the notebooks' setup cell (team Shared drive); the notebooks also pass them via --set.
+  drive_root: /content/drive/Shareddrives/DATA 255 DL Group Project/lighting_project
+  output_root: /content/drive/Shareddrives/DATA 255 DL Group Project/lighting_project/outputs
+  drive_assets_root: /content/drive/Shareddrives/DATA 255 DL Group Project/lighting_project/assets
+  # Colab local disk (fast, wiped every session): data, image cache, extracted assets.
+  data_root: ${MVTEC_AD2_ROOT}   # folder that directly contains rice/ (see .env.example)
+  cache_root: /content/cache
+  assets_root: /content/assets
+
+# Add `walnuts` here for the full-scope project (needs data_root/walnuts).
+categories: [rice]
+
+seeds: [11, 22, 33]
+
+data:
+  resize_scale: 1.0        # full resolution: 2448x2048 -> 8x10 = 80 edge-aligned tiles (0.5 -> 20 tiles)
+  tile_size: 256
+  tile_stride: 256         # inference grid; last tile is aligned to the image edge
+  conditions: [regular, overexposed, underexposed, shift_1, shift_2, shift_3]
+  shifted_conditions: [overexposed, underexposed, shift_1, shift_2, shift_3]
+
+# Photometric settings under study. Factors ~ Uniform(low, high), shared gate.
+settings:
+  S00: {brightness: false, contrast: false}
+  S10: {brightness: true, contrast: false}
+  S01: {brightness: false, contrast: true}
+  S11: {brightness: true, contrast: true}
+
+augmentation:
+  low: 0.8
+  high: 1.2
+  apply_p: 0.5             # one shared gate; brightness applied before contrast
+
+efficientad:
+  model_size: small
+  out_channels: 384
+  train_steps: 40000
+  batch_size: 1
+  lr: 1.0e-4
+  weight_decay: 1.0e-5
+  lr_decay_at: 0.95        # StepLR drop at 95% of training
+  lr_gamma: 0.1
+  hard_quantile: 0.999
+  imagenet_grayscale_p: 0.3
+  native_ae_jitter: 0.2    # native EfficientAD ColorJitter on the autoencoder input
+  map_q_low: 0.9           # map normalisation quantiles (fit on validation normals)
+  map_q_high: 0.995
+
+ref_autoencoder:
+  train_steps: 10000
+  batch_size: 16
+  lr: 1.0e-3
+  latent_channels: 64
+
+scoring:
+  aggregation: max         # image score = max of the stitched anomaly map
+
+evaluation:
+  threshold_percentile: 95 # threshold = 95th percentile of validation scores
+  bootstrap_iters: 2000
+  bootstrap_seed: 2026
+  ci: 0.95
+  h2_tolerance: 0.02       # H2: regular-light AUROC drop of at most 2 points
+
+# Runtime-only knobs: excluded from the config hash.
+runtime:
+  num_workers: 2
+  log_every: 200
+  checkpoint_every: 2000
+  infer_batch_size: 16
+  cudnn_benchmark: true

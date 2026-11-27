@@ -1,14 +1,13 @@
 # Notebooks
 
-Add the project's work as Jupyter notebooks:
+Open these in Google Colab with a GPU runtime and run them in order. Every notebook starts with the same setup cell: it mounts Drive, clones or updates this repo in the team Shared drive, unzips `rice.zip` to local disk (skipping `test_private*`), and sets `MVTEC_AD2_ROOT`.
 
-1. Member 1 builds the Rice loader check and split/scene manifest.
-2. Member 1 trains and validates the reference autoencoder.
-3. Member 2 runs the stock EfficientAD pilot and all four settings through the same training code.
-4. Member 3 demonstrates the lighting function on one tile for Member 2.
-5. Member 4 evaluates the saved models and produces the final table and error figure.
+| Notebook | Purpose | Test data? |
+| --- | --- | --- |
+| `00_setup_and_data.ipynb` | Assets download, manifest and integrity checks (313 / 35 / 132 for rice), lighting audit figures | No |
+| `01_pilot.ipynb` | 1,000-step EfficientAD and 500-step reference pilots → ms/step and GPU-hour forecast for the Walnuts decision | No |
+| `02_train.ipynb` | All training runs from an editable `JOBS` list (resumes after disconnects), validation scores, run log | No |
+| `03_freeze_and_test.ipynb` | Freeze the protocol, then score the public test set once; latency | **Yes, once** |
+| `04_analysis.ipynb` | Tables, bootstrap CIs, H1/H2, figures, error analysis, export to `results/` | Reads scores |
 
-Use reusable helpers from `src/`. Read the dataset root from `MVTEC_AD2_ROOT`.
-Keep test data out of training notebooks, preserve official splits and record
-the configuration and seed for every run. Notebooks have not been implemented
-in this initial repository setup.
+The notebooks only call `scripts/*.py`, so the same steps run from a terminal. Commit notebooks without outputs.

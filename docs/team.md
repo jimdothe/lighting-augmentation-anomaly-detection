@@ -24,7 +24,7 @@ Pick one role and replace its `[Name]` with your name. The file paths below tell
 
 **Lighting adjustments and final report** · [Name]
 
-1. **Start with one RGB tile.** Create `src/lighting.py` using the [four settings](../configs/study.json). Before normalization, apply enabled adjustments together half the time. Draw each enabled factor independently from 0.8 to 1.2, apply brightness before contrast, and clip pixels to [0, 1]. S00 and evaluation return the original tile.
+1. **Start with one RGB tile.** Create `src/lightad/lighting.py` using the [four settings](../configs/study.json). Before normalization, apply enabled adjustments together half the time. Draw each enabled factor independently from 0.8 to 1.2, apply brightness before contrast, and clip pixels to [0, 1]. S00 and evaluation return the original tile.
 2. **Give Member 2 a working example.** Before the pilot report is assembled, send the function, a short example call and a labeled before/after tile. Check that S00 leaves the tile unchanged. Member 2 can run the stock pilot while you build this.
 3. **Own the final report.** Draft the question, data and methods during training. Add Member 4’s verified table and error figure, Member 1’s reproduction note and each member’s short write-up. Deliver the reviewed 6–8-page report with the slides and runnable code.
 
