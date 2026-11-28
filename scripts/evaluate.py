@@ -32,7 +32,10 @@ def check_frozen(cfg: dict, run_dir: Path) -> None:
     if not fp.exists():
         raise SystemExit("Protocol not frozen. Run scripts/freeze_protocol.py before test evaluation.")
     frozen = read_json(fp)
-    rec = frozen["runs"].get(str(run_dir.relative_to(Path(cfg["project"]["output_root"]))))
+    relative = run_dir.resolve().relative_to(Path(cfg["project"]["output_root"]).resolve())
+    # A handoff may include a freeze created on another operating system.
+    records = {key.replace("\\", "/"): value for key, value in frozen["runs"].items()}
+    rec = records.get(relative.as_posix())
     if rec is None:
         raise SystemExit(f"{run_dir} is not in the frozen protocol; re-freeze deliberately if it should be.")
     if sha256_file(run_dir / "model_final.pt") != rec["sha256"]:

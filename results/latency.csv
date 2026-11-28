@@ -1,0 +1,2 @@
+category,model,setting,seed,n_images,tiles_per_image,infer_batch_size,resize_scale,preprocess_ms,forward_ms,forward_ms_std,forward_ms_per_tile,postprocess_ms,total_ms,peak_infer_memory_gb,n_params,gpu,torch,cuda
+rice,efficientad,S00,11,25,80,16,1.0,126.0548279993236,254.98911200556907,1.4987428299153311,3.187363900069613,7.059688000008464,388.1036280049011,1.153316020965576,8086528,NVIDIA GeForce RTX 4080 SUPER,2.14.1+cu130,13.0

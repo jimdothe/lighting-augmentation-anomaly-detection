@@ -33,7 +33,7 @@ def main():
     rows = []
     for rd in iter_run_dirs(cfg):
         info = read_json(rd / "run_info.json") if (rd / "run_info.json").exists() else {}
-        rel = rd.relative_to(root)
+        rel = rd.relative_to(root).as_posix()
         done = (rd / "model_final.pt").exists()
         rows.append({
             "model": info.get("model", rd.name.split("_")[0]),

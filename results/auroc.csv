@@ -1,0 +1,4 @@
+category,model,setting,seed,auroc_changed_light,auroc_regular_light
+rice,efficientad,S00,11,0.6038095238095238,0.8571428571428571
+rice,efficientad,S00,22,0.579047619047619,0.8285714285714286
+rice,efficientad,S00,33,0.5836190476190476,0.8

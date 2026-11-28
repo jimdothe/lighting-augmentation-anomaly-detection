@@ -1,0 +1,103 @@
+{
+  "frozen_at": "2026-11-28T19:56:35.856946+00:00",
+  "config_hash": "6430d34a95f1",
+  "protocol": {
+    "categories": [
+      "rice"
+    ],
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "data": {
+      "resize_scale": 1.0,
+      "tile_size": 256,
+      "tile_stride": 256,
+      "conditions": [
+        "regular",
+        "overexposed",
+        "underexposed",
+        "shift_1",
+        "shift_2",
+        "shift_3"
+      ],
+      "shifted_conditions": [
+        "overexposed",
+        "underexposed",
+        "shift_1",
+        "shift_2",
+        "shift_3"
+      ]
+    },
+    "settings": {
+      "S00": {
+        "brightness": false,
+        "contrast": false
+      },
+      "S10": {
+        "brightness": true,
+        "contrast": false
+      },
+      "S01": {
+        "brightness": false,
+        "contrast": true
+      },
+      "S11": {
+        "brightness": true,
+        "contrast": true
+      }
+    },
+    "augmentation": {
+      "low": 0.8,
+      "high": 1.2,
+      "apply_p": 0.5
+    },
+    "efficientad": {
+      "model_size": "small",
+      "out_channels": 384,
+      "train_steps": 40000,
+      "batch_size": 1,
+      "lr": 0.0001,
+      "weight_decay": 1e-05,
+      "lr_decay_at": 0.95,
+      "lr_gamma": 0.1,
+      "hard_quantile": 0.999,
+      "imagenet_grayscale_p": 0.3,
+      "native_ae_jitter": 0.2,
+      "map_q_low": 0.9,
+      "map_q_high": 0.995
+    },
+    "ref_autoencoder": {
+      "train_steps": 10000,
+      "batch_size": 16,
+      "lr": 0.001,
+      "latent_channels": 64
+    },
+    "scoring": {
+      "aggregation": "max"
+    },
+    "evaluation": {
+      "threshold_percentile": 95,
+      "bootstrap_iters": 2000,
+      "bootstrap_seed": 2026,
+      "ci": 0.95,
+      "h2_tolerance": 0.02
+    }
+  },
+  "note": "Rice S00 only. Seeds 11, 22, and 33. Standalone public-test evaluation before the remaining study runs.",
+  "runs": {
+    "runs\\rice\\efficientad_S00_seed11": {
+      "sha256": "7cff16fc6aa93d422a3fd57956ce0319661699ff8bb9933b92b80ecc0ecf8331",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs\\rice\\efficientad_S00_seed22": {
+      "sha256": "48764d6ff381fad42e0245f252f8e32099b1594de7872888b3ad7a36832bf912",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs\\rice\\efficientad_S00_seed33": {
+      "sha256": "494f3cd9d51c92a75948c93b12d150e3696c14f04d31139fd09381c85894f786",
+      "config_hash": "6430d34a95f1"
+    }
+  }
+}

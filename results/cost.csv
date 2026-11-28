@@ -1,0 +1,4 @@
+category,model,setting,seed,train_steps,train_seconds,sec_per_step,peak_train_memory_gb (last session),n_trainable_params,gpu,torch
+rice,efficientad,S00,11,40000,766.3,0.01915837937750039,6.88,5392384,NVIDIA GeForce RTX 4080 SUPER,2.14.1+cu130
+rice,efficientad,S00,22,40000,766.8,0.019169978477500262,6.88,5392384,NVIDIA GeForce RTX 4080 SUPER,2.14.1+cu130
+rice,efficientad,S00,33,40000,763.4,0.019084252662499784,1.122,5392384,NVIDIA GeForce RTX 4080 SUPER,2.14.1+cu130

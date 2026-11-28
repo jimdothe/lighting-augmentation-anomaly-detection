@@ -18,11 +18,13 @@ These rules must be settled before `scripts/freeze_protocol.py` runs. After the 
 ## Decisions log (fill in during the project)
 | Date | Decision | Reason | Evidence (file) |
 |---|---|---|---|
+| 2026-11-28 | Froze the three final Rice S00 checkpoints and scoring configuration before evaluating `test_public`. | The team requested standalone baseline metrics ahead of the other settings. The scope of this freeze is S00, seeds 11, 22 and 33. | [S00 freeze record](../results/rice_s00_freeze.json) and [run log](../results/run_log.csv) |
 | | Scope: Rice only / Rice + Walnuts | pilot forecast | `outputs/runs_pilot/...` and `status.py` output |
 | | resize_scale = 1.0 (80 tiles, team plan) or 0.5 | pilot timing and validation diagnostics | `outputs/benchmarks_pilot*` |
 | | Test-image pixel statistics used in the data audit? (yes/no) | | `outputs/inspect/lighting_stats.csv` |
 | | Protocol frozen | all planned runs done | `outputs/PROTOCOL_FROZEN.json` |
 
 ## Deviations from the proposal
+- Rice S00 public-test scores were available before the other settings were trained. Future comparisons should disclose this timing, retain the prespecified settings and reuse these saved scores. The full-study freeze should verify the three checkpoint hashes against the S00 freeze record.
 - EfficientAD-S is re-implemented following Anomalib's torch model, with Anomalib's pretrained teacher weights, rather than trained through Anomalib's own trainer. See `docs/code_guide.md`.
 - (Add any others here, with the date and reason.)
