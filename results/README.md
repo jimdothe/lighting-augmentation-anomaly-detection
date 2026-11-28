@@ -1,6 +1,8 @@
 # Results
 
-Commit small metric summaries, comparison figures and explanations here after experiments run. No model results have been added to this repository yet.
+The [Rice S00 handoff](rice_s00_handoff.md) covers three 40,000-step EfficientAD-S runs. The [run log](run_log.csv) lists the checkpoints, scores and reload commands. [Per-run metrics](per_run_metrics.csv) cover regular light, each changed-light condition and the five changed-light conditions pooled together.
+
+Download the [verified S00 checkpoint and score bundle from the DATA 255 shared drive](https://drive.google.com/file/d/1O0rrslp4UjtL4RHPw-pBAEd7jXdqXelt/view?usp=drivesdk). The ZIP is 86,976,577 bytes. Its SHA-256 is `1433a140ee59dedc4ddb94b92c6ed1df5a5c19054062672957d7508f2a6a96a0`.
 
 `scripts/export_results.py` (the last cell of `notebooks/04_analysis.ipynb`) writes:
 
