@@ -7,6 +7,7 @@ The shared library used by `scripts/` and `notebooks/`. See [docs/code_guide.md]
 | `config.py` | Loads `configs/base.yaml`, applies `--set section.key=value` overrides, expands `${MVTEC_AD2_ROOT}`, hashes the protocol |
 | `data.py` | Split/scene/lighting manifest, resized image cache, 256×256 edge-aligned tiling, anomaly-map stitching |
 | `lighting.py` | The four settings (S00/S10/S01/S11) and native EfficientAD autoencoder jitter, using separate random streams |
+| `imagenette.py` | Imagenette auxiliary images packed into one `.npy` array (fast to read from Drive) |
 | `models/efficientad.py` | EfficientAD-S teacher/student/autoencoder (follows Anomalib), pretrained-teacher loader |
 | `models/ref_autoencoder.py` | Small convolutional autoencoder reference model |
 | `train.py` | Resumable training for both models, teacher statistics, map normalisation quantiles |

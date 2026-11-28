@@ -1,6 +1,6 @@
 # Notebooks
 
-Open these in Google Colab with a GPU runtime and run them in order. Every notebook starts with the same setup cell: it mounts Drive, clones or updates this repo in the team Shared drive, unzips `rice.zip` to local disk (skipping `test_private*`), and sets `MVTEC_AD2_ROOT`.
+Open these in Google Colab with a GPU runtime (or in Jupyter from a local clone) and run them in order. Every notebook starts with the same setup cell: on Colab it mounts Drive, clones/updates this repo into `My Drive/DATA255_lighting/code`, unpacks the data zip once (skipping `test_private*`) and points every script at that folder; locally it uses `$LIGHTAD_WORKDIR` (default `<repo>/workspace`). See [docs/code_guide.md](../docs/code_guide.md).
 
 | Notebook | Purpose | Test data? |
 | --- | --- | --- |

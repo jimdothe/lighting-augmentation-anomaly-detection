@@ -1,17 +1,22 @@
 """Download the pretrained EfficientAD-S teacher and Imagenette (auxiliary data).
 
-Archives are kept on Google Drive (downloaded once) and extracted to the fast
-Colab local disk every session.
+Everything is stored once under project.assets_root (in the working folder):
+  efficientad_pretrained_weights.zip -> efficientad_pretrained_weights/pretrained_teacher_small.pth
+  imagenette2-320.tgz                -> imagenette_train_<tile>.npy (one preprocessed array)
+Re-running is a no-op when the files already exist.
 """
 from __future__ import annotations
 
 import shutil
-import tarfile
 import urllib.request
 import zipfile
 from pathlib import Path
 
+import numpy as np
+
 from _common import base_parser, load
+
+from lightad import imagenette
 
 TEACHER_URLS = [
     "https://github.com/open-edge-platform/anomalib/releases/download/"
@@ -65,20 +70,15 @@ def main():
                 shutil.copyfileobj(src, out)
     print(f"Teacher weights: {tdst}")
 
-    # Imagenette
+    # Imagenette -> one preprocessed array (fast to read from Drive)
     itgz = drive / "imagenette2-320.tgz"
-    download([IMAGENETTE_URL], itgz)
-    idst = local / "imagenette2-320"
-    if not (idst / "train").exists():
-        print("Extracting Imagenette to local disk...")
-        local.mkdir(parents=True, exist_ok=True)
-        with tarfile.open(itgz) as t:
-            try:
-                t.extractall(local, filter="data")
-            except TypeError:  # Python < 3.12
-                t.extractall(local)
-    n = len(list((idst / "train").glob("*/*.JPEG")))
-    print(f"Imagenette train images: {n}")
+    iarr = imagenette.array_path(cfg)
+    if not iarr.exists():
+        download([IMAGENETTE_URL], itgz)
+        print(f"Building {iarr} (one pass over the archive, ~5 min)...")
+        imagenette.build_array(itgz, iarr, cfg["data"]["tile_size"])
+    n = np.load(iarr, mmap_mode="r").shape[0]
+    print(f"Imagenette train images: {n}  ({iarr})")
 
 
 if __name__ == "__main__":

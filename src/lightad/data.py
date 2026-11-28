@@ -42,8 +42,8 @@ def build_manifest(data_root: str | Path, category: str,
                    conditions: list[str] | None = None) -> pd.DataFrame:
     root = Path(data_root) / category
     if not root.is_dir():
-        hint = (" (MVTEC_AD2_ROOT is not set: see .env.example, or pass "
-                "--set project.data_root=/path)") if "$" in str(data_root) else ""
+        hint = (" (set MVTEC_AD2_ROOT to the folder that contains the category folders, "
+                "or pass --set project.data_root=/path; see .env.example)")
         raise FileNotFoundError(f"Category folder not found: {root}{hint}")
     rows = []
     for split, sub, label in SPLIT_SPECS:

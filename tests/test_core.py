@@ -73,6 +73,23 @@ def test_env_var_data_root(monkeypatch):
     assert load_config(CFG_PATH)["project"]["data_root"] == "/some/where"
 
 
+def test_workdir_paths_are_generic(monkeypatch):
+    monkeypatch.delenv("MVTEC_AD2_ROOT", raising=False)
+    monkeypatch.delenv("LIGHTAD_WORKDIR", raising=False)
+    monkeypatch.setattr("lightad.config._dotenv", lambda: {})
+    p = load_config(CFG_PATH)["project"]
+    assert p["workdir"] == str(REPO / "workspace")  # default: inside the repo, git-ignored
+    assert p["data_root"] == str(REPO / "workspace" / "data" / "mvtec_ad_2")
+    monkeypatch.setenv("LIGHTAD_WORKDIR", "/w")
+    assert load_config(CFG_PATH)["project"]["output_root"] == "/w/outputs"
+    p = load_config(CFG_PATH, ["project.workdir=/x", "project.cache_root=/fast/cache"])["project"]
+    assert (p["output_root"], p["assets_root"], p["cache_root"]) == ("/x/outputs", "/x/assets", "/fast/cache")
+    text = CFG_PATH.read_text() + "".join((REPO / "notebooks" / n).read_text()
+                                          for n in os.listdir(REPO / "notebooks") if n.endswith(".ipynb"))
+    assert "/Users/" not in text and "/home/" not in text  # no machine-specific paths
+    assert "code.zip" not in text  # code comes from git, not a zip
+
+
 # ---------------------------------------------------------------- models
 def test_efficientad_shapes_and_loss():
     m = EfficientAD(384, 256)
@@ -136,6 +153,33 @@ def test_lighting_streams_and_gate():
     assert torch.allclose(lighting.apply_photometric(img, 0.1, 1.2, 1.0, True, False, 0.5), img * 1.2)
     bright = torch.full((3, 8, 8), 0.95)
     assert lighting.apply_photometric(bright, 0.1, 1.2, 1.0, True, False, 0.5).max() <= 1.0  # clipped
+
+
+# ---------------------------------------------------------------- imagenette
+def test_imagenette_array_and_gray(tmp_path):
+    import io
+    import tarfile
+
+    from PIL import Image
+
+    from lightad import imagenette
+    tgz = tmp_path / "mini.tgz"
+    with tarfile.open(tgz, "w:gz") as t:
+        for name in ["imagenette2-320/train/n1/b.JPEG", "imagenette2-320/train/n1/a.JPEG",
+                     "imagenette2-320/val/n1/c.JPEG"]:
+            buf = io.BytesIO()
+            Image.fromarray((np.random.rand(320, 400, 3) * 255).astype(np.uint8)).save(buf, "JPEG")
+            info = tarfile.TarInfo(name)
+            info.size = buf.tell()
+            buf.seek(0)
+            t.addfile(info, buf)
+    out = tmp_path / "inet.npy"
+    assert imagenette.build_array(tgz, out, 64) == 2  # val image skipped
+    arr = np.load(out, mmap_mode="r")
+    assert arr.shape == (2, 64, 64, 3) and arr.dtype == np.uint8
+    rgb = (np.random.rand(16, 16, 3) * 255).astype(np.uint8)
+    pil = np.asarray(Image.fromarray(rgb).convert("L").convert("RGB"))
+    assert np.array_equal(imagenette.to_gray_rgb(rgb), pil)
 
 
 # ---------------------------------------------------------------- metrics

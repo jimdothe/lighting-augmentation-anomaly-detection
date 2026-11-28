@@ -13,10 +13,9 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from PIL import Image
 from torch.utils.data import DataLoader, Dataset, Subset
 
-from . import lighting
+from . import imagenette, lighting
 from .config import config_hash, save_config
 from .data import get_manifest, image_to_tiles, load_cached, to_tensor
 from .inference import build_model, predict_raw_map
@@ -35,12 +34,11 @@ def teacher_weights_path(cfg: dict) -> Path:
     return p
 
 
-def imagenette_files(cfg: dict) -> list[str]:
-    root = Path(cfg["project"]["assets_root"]) / "imagenette2-320" / "train"
-    files = sorted(str(p) for p in root.glob("*/*.JPEG"))
-    if not files:
-        raise FileNotFoundError(f"No Imagenette images under {root} - run scripts/download_assets.py")
-    return files
+def imagenette_array(cfg: dict) -> Path:
+    p = imagenette.array_path(cfg)
+    if not p.exists():
+        raise FileNotFoundError(f"{p} missing - run scripts/download_assets.py first")
+    return p
 
 
 # ---------------------------------------------------------------- schedules
@@ -68,25 +66,22 @@ def efficientad_schedule(cfg: dict, seed: int, shapes, n_inet: int) -> dict:
 
 # ---------------------------------------------------------------- datasets
 class EfficientADTrainSet(Dataset):
-    def __init__(self, cfg, category, train_images, sched, use_b, use_c, inet_files):
+    def __init__(self, cfg, category, train_images, sched, use_b, use_c, inet_path):
         self.cfg, self.category = cfg, category
         self.train_images, self.s = train_images, sched
         self.use_b, self.use_c = use_b, use_c
         self.apply_p = cfg["augmentation"]["apply_p"]
-        self.inet_files = inet_files
+        self.inet_path = str(inet_path)
         self.tile = cfg["data"]["tile_size"]
 
     def __len__(self):
         return len(self.s["img_idx"])
 
     def _imagenet(self, i):
-        t = self.tile
-        img = Image.open(self.inet_files[self.s["inet_idx"][i]]).convert("RGB")
-        img = img.resize((2 * t, 2 * t), Image.Resampling.BILINEAR)
+        arr = np.load(self.inet_path, mmap_mode="r")[int(self.s["inet_idx"][i])]
         if self.s["inet_gray"][i]:
-            img = img.convert("L").convert("RGB")
-        off = t // 2
-        return to_tensor(np.asarray(img)[off:off + t, off:off + t])
+            arr = imagenette.to_gray_rgb(arr)
+        return to_tensor(arr)
 
     def __getitem__(self, i):
         s, t = self.s, self.tile
@@ -294,8 +289,9 @@ def train_efficientad(cfg, category, setting, seed, run_dir: Path, device):
     model.t_mean.copy_(mean.to(device))
     model.t_std.copy_(std.to(device))
 
-    inet = imagenette_files(cfg)
-    sched = efficientad_schedule(cfg, seed, shapes, len(inet))
+    inet = imagenette_array(cfg)
+    n_inet = np.load(inet, mmap_mode="r").shape[0]
+    sched = efficientad_schedule(cfg, seed, shapes, n_inet)
     ds = EfficientADTrainSet(cfg, category, train_images, sched, use_b, use_c, inet)
 
     def step_fn(batch):

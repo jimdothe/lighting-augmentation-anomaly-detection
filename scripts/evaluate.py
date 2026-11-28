@@ -10,7 +10,7 @@ Examples
   python scripts/evaluate.py --split val                 # every finished run
   python scripts/evaluate.py --split test                # after freezing
   python scripts/evaluate.py --split val --tag pilot
-  python scripts/evaluate.py --split val --run_dir /content/drive/.../efficientad_S00_seed11
+  python scripts/evaluate.py --split val --run_dir <output_root>/runs/rice/efficientad_S00_seed11
 """
 from __future__ import annotations
 

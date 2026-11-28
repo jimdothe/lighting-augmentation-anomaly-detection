@@ -27,11 +27,12 @@ scripts/                 command-line entry points the notebooks call
   analyze.py             all tables, bootstrap CIs, hypotheses, figures
   error_analysis.py      FP/FN per condition + example figures
   export_results.py      small committable files -> results/
-  make_slim_zip.sh       optional (laptop): zip without the unlabeled test_private folders
+  make_slim_zip.sh       (laptop) zip the data without the unlabeled test_private folders
 src/lightad/
-  config.py              YAML loading, --set overrides, ${MVTEC_AD2_ROOT}, protocol hash
+  config.py              YAML loading, --set overrides, working-folder paths, protocol hash
   data.py                manifest, resized cache, tiling and map stitching
   lighting.py            S00/S10/S01/S11 brightness/contrast + native EfficientAD jitter
+  imagenette.py          Imagenette auxiliary images packed into one .npy (fast reads)
   models/efficientad.py  PDN teacher/student + autoencoder, teacher weight loading
   models/ref_autoencoder.py
   train.py               resumable training loops, teacher statistics, map quantiles
@@ -41,44 +42,61 @@ src/lightad/
 tests/test_core.py       fast CPU unit tests (python -m pytest -q)
 ```
 
+## Where things live
+
+All paths come from one **working folder** (`project.workdir` in `configs/base.yaml`); nothing is hardcoded to a machine. Data, cache, assets and outputs are sub-folders of it, and each can still be overridden with `--set project.<key>=/path`.
+
+| Where you run | Working folder | Set by |
+|---|---|---|
+| Colab | `My Drive/DATA255_lighting/` | the notebook setup cell (`DRIVE_FOLDER`) |
+| Lab machine / laptop | `$LIGHTAD_WORKDIR`, default `<repo>/workspace/` (git-ignored) | environment or `.env` |
+
+```
+<workdir>/
+├── code/                            Colab only: git clone of the repo (setup cell keeps it updated)
+├── data/
+│   ├── rice_slim.zip (or rice.zip)  <- you upload
+│   └── mvtec_ad_2/rice/...          <- unpacked once by the setup cell (no test_private*)
+├── cache/rice/scale1/...            resized images as .npy (built once, ~7 GB for rice)
+├── assets/                          teacher weights, imagenette_train_256.npy (built once)
+└── outputs/
+    ├── manifests/  teacher_stats/
+    ├── runs/<category>/<model>_<setting>_seed<seed>/
+    │       config.yaml  train_log.csv  run_info.json  model_final.pt
+    │       scores_val.csv  scores_test.csv
+    ├── runs_pilot/      (excluded from analysis)
+    ├── benchmarks/  analysis/  inspect/
+    └── PROTOCOL_FROZEN.json
+```
+
 ## Running on Colab
 
-Code is cloned from GitHub into the Shared drive, data is unzipped to Colab's local disk, and outputs go to the Shared drive:
+The code comes from **GitHub**: push your changes, and the setup cell clones the repo into `<workdir>/code` the first time and fast-forwards it to `BRANCH` every session.
 
-```
-Shareddrives/DATA 255 DL Group Project/
-├── rice.zip                                   (already there)
-└── lighting_project/
-    ├── DATA255_lighting-augmentation-anomaly-detection/   <- git clone, created by the setup cell
-    ├── assets/                                    teacher weights zip, imagenette tgz (auto)
-    └── outputs/                                   runs, scores, analysis (auto)
-        ├── manifests/  teacher_stats/
-        ├── runs/<category>/<model>_<setting>_seed<seed>/
-        │       config.yaml  train_log.csv  run_info.json  model_final.pt
-        │       scores_val.csv  scores_test.csv
-        ├── runs_pilot/      (excluded from analysis)
-        ├── benchmarks/  analysis/  inspect/
-        └── PROTOCOL_FROZEN.json
-```
+**First time:**
+1. Upload `rice_slim.zip` (or `rice.zip`) to `My Drive/DATA255_lighting/data/`.
+2. For a private repo, create a fine-grained GitHub token (this repo only, *Contents: read-only*) and add it in Colab **Secrets** (key icon) as `GITHUB_TOKEN` with notebook access on. The token is used only for the clone/fetch command; it is never saved to `.git/config` or printed.
+3. In Colab, **File → Open notebook → GitHub** (or upload `notebooks/00_setup_and_data.ipynb`), choose a GPU runtime and run all cells. Afterwards, open the notebooks from `DATA255_lighting/code/notebooks/` in Drive.
 
-The repo is private: each person adds a fine-grained GitHub token (read-only *Contents* on this repo) in Colab's **Secrets** panel as `GITHUB_TOKEN` with notebook access on. The setup cell uses it only on the command line, never writes it to `.git/config`, and hides it in printed output.
+To test a branch before merging, set `BRANCH = '<branch>'` in the setup cell. The first session takes longest (about 10–20 min to unpack data into Drive, plus about 10 min to build the cache).
 
-Each notebook starts with the same **setup cell**. It mounts Drive, clones or updates the repo (set `BRANCH` to test a feature branch), unzips the data while skipping `test_private*`, and sets `MVTEC_AD2_ROOT`. Run it at the start of every Colab session. Edit `SHARED` if your Shared drive has a different name.
-
+* **Speed:** Google Drive is far too slow for random crop reads (4–8 s/step measured on a T4). The second cell therefore copies the cache and the Imagenette array to Colab's local disk each session (`FAST_LOCAL_COPY`, about 5–10 min). Drive stays the permanent copy, and checkpoints and outputs are still written to Drive.
 * **Disconnects:** each run saves `last.pt` every 2,000 steps. Re-running the same command resumes with the same data order. Finished runs are skipped.
-* **Parallel work:** teammates can train different runs at the same time from their own Colab sessions, all writing to the shared `outputs/`. Never run the same category/setting/seed twice at once.
-* **Disk:** the full-resolution cache needs about 7 GB of local disk for rice. That fits easily on Colab.
+* **Parallel work:** teammates can train different runs at the same time if the `DATA255_lighting` folder is shared with them (*Share*, then they *Add shortcut to Drive* in My Drive). Never run the same category/setting/seed twice at once.
+* **Drive space:** about 12 GB for rice (zip, unpacked data, cache, Imagenette array), plus a few MB per trained model.
 
-## Running locally
+## Running on a lab machine or laptop
 
 ```bash
-cp .env.example .env        # set MVTEC_AD2_ROOT
-set -a; source .env; set +a
+git clone <repo-url> && cd <repo>
 pip install -r requirements.txt
+cp .env.example .env        # optional: set LIGHTAD_WORKDIR and/or MVTEC_AD2_ROOT
 python -m pytest -q
-python scripts/prepare_data.py --set project.output_root=./outputs project.cache_root=./.cache project.assets_root=./.cache/assets project.drive_assets_root=./.cache/assets
+python scripts/download_assets.py
+python scripts/prepare_data.py
+python scripts/train.py --model efficientad --setting S00 --seed 11
 ```
-`outputs/` and `.cache/` are ignored by Git.
+Or open the notebooks from `notebooks/` in Jupyter: the same setup cell detects it is not on Colab and uses the working folder above. `workspace/`, `outputs/` and `.env` are ignored by Git.
 
 ## How the code follows the proposal
 
