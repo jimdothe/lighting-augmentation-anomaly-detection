@@ -1,0 +1,151 @@
+{
+  "frozen_at": "2026-11-28T23:29:06.302198+00:00",
+  "config_hash": "6430d34a95f1",
+  "protocol": {
+    "categories": [
+      "rice"
+    ],
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "data": {
+      "resize_scale": 1.0,
+      "tile_size": 256,
+      "tile_stride": 256,
+      "conditions": [
+        "regular",
+        "overexposed",
+        "underexposed",
+        "shift_1",
+        "shift_2",
+        "shift_3"
+      ],
+      "shifted_conditions": [
+        "overexposed",
+        "underexposed",
+        "shift_1",
+        "shift_2",
+        "shift_3"
+      ]
+    },
+    "settings": {
+      "S00": {
+        "brightness": false,
+        "contrast": false
+      },
+      "S10": {
+        "brightness": true,
+        "contrast": false
+      },
+      "S01": {
+        "brightness": false,
+        "contrast": true
+      },
+      "S11": {
+        "brightness": true,
+        "contrast": true
+      }
+    },
+    "augmentation": {
+      "low": 0.8,
+      "high": 1.2,
+      "apply_p": 0.5
+    },
+    "efficientad": {
+      "model_size": "small",
+      "out_channels": 384,
+      "train_steps": 40000,
+      "batch_size": 1,
+      "lr": 0.0001,
+      "weight_decay": 1e-05,
+      "lr_decay_at": 0.95,
+      "lr_gamma": 0.1,
+      "hard_quantile": 0.999,
+      "imagenet_grayscale_p": 0.3,
+      "native_ae_jitter": 0.2,
+      "map_q_low": 0.9,
+      "map_q_high": 0.995
+    },
+    "ref_autoencoder": {
+      "train_steps": 10000,
+      "batch_size": 16,
+      "lr": 0.001,
+      "latent_channels": 64
+    },
+    "scoring": {
+      "aggregation": "max"
+    },
+    "evaluation": {
+      "threshold_percentile": 95,
+      "bootstrap_iters": 2000,
+      "bootstrap_seed": 2026,
+      "ci": 0.95,
+      "h2_tolerance": 0.02
+    }
+  },
+  "note": "Rice full 15-run study",
+  "runs": {
+    "runs/rice/efficientad_S00_seed11": {
+      "sha256": "7615584d6b727609861e64549fce5999f489ea59dc841450136426324d9e90fa",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/efficientad_S00_seed22": {
+      "sha256": "4e50bc512fcc56e2182190fbbf3ea027a18ae1538d493bd89b574f9530048452",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/efficientad_S00_seed33": {
+      "sha256": "04e4757d0e2fddee662e44326ab40ac9069d696e98df92ed2bfcbe1b48a65c00",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/efficientad_S01_seed11": {
+      "sha256": "9d1f3f3b16f1e079a8c43f9954d32441c80850335bcdc2dab5b424ca223fa2f3",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/efficientad_S01_seed22": {
+      "sha256": "a10fd7a9b0b10bc5ffefe98200655bb9d7585d267cbdb3fb32fdbe0c95cd248a",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/efficientad_S01_seed33": {
+      "sha256": "8fdd5f0a6c2371064fb5c8f519e377035b1dc52ccc24ba98bcda16fd0c64f23f",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/efficientad_S10_seed11": {
+      "sha256": "68675b5651d42c8ca08a64569cfb526e15e37d3d1796574d22510d3eaa84b40d",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/efficientad_S10_seed22": {
+      "sha256": "aa0e9d5d1a0a635d567d99d44c7305f919b07c7167e1c22e0c2a75dd81628f37",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/efficientad_S10_seed33": {
+      "sha256": "872987c06e96b20213c45f21cba3f5f6d722a094a347cf8780d663aa00e3ca89",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/efficientad_S11_seed11": {
+      "sha256": "7a48fdf4731dc60aa24b3656e4427c4368a5d9565299ecea9f6433a2e8dc2575",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/efficientad_S11_seed22": {
+      "sha256": "01539a039282e1b22eb793d23c37139991e5eb723bbbef1eb81885d34aaa065e",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/efficientad_S11_seed33": {
+      "sha256": "0e734dbaefc4ab6b5c5fc76b17a15c9cbe4a06e34a964b3b34f64356cb1b05bf",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/refae_REF_seed11": {
+      "sha256": "5c1e98d0b576246538838f93ee5376cdf136662ce5e52ebb844b5b76ec9e0dc2",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/refae_REF_seed22": {
+      "sha256": "c5e7804dfe7a2a3f7e3be77f1bf84b50c634649bff07f7f0b545eebc1cc64e44",
+      "config_hash": "6430d34a95f1"
+    },
+    "runs/rice/refae_REF_seed33": {
+      "sha256": "e46760f211dc7f88b97ba3f05c29d6b1ab6e8e7aa1dfdae093bae09aef47c5b2",
+      "config_hash": "6430d34a95f1"
+    }
+  }
+}
